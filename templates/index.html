@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phishing Website Detector</title>
+    <!-- Apply saved theme before first paint to prevent flash -->
+    <script>
+        (function(){
+            var t = localStorage.getItem('phishguard_theme');
+            if (t) document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+    <!-- ── Navbar ──────────────────────────────────────────────────────── -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="shield-icon">🛡️</span>
+            <span class="brand-text">PhishGuard <span class="brand-ai">AI</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#how-it-works">How It Works</a>
+            <a href="/how-it-works" class="nav-howto-link">Full Guide ↗</a>
+            <a href="#features-section">Features</a>
+            <a href="#bulk-section">Bulk Scan</a>
+            <a href="#history-section">History</a>
+            <span class="model-badge">ML Powered</span>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+            <!-- User menu -->
+            <div class="user-menu">
+                <button class="user-menu-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+                    <span class="user-avatar">{{ user_name[0].upper() }}</span>
+                    <span class="user-name-text">{{ user_name }}</span>
+                    <span class="user-chevron">▾</span>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="user-dropdown-info">
+                        <span class="user-dropdown-name">{{ user_name }}</span>
+                        <span class="user-dropdown-handle">@{{ username }}</span>
+                    </div>
+                    <div class="user-dropdown-divider"></div>
+                    <a href="/logout" class="user-dropdown-item logout-item">
+                        <span>🚪</span> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ── Hero ────────────────────────────────────────────────────────── -->
+    <header class="hero">
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">🔒 AI-Powered Cybersecurity Tool</div>
+            <h1 class="hero-title">
+                Detect <span class="gradient-text">Phishing Websites</span><br />
+                in Real Time
+            </h1>
+            <p class="hero-subtitle">
+                Enter any URL below and our Machine Learning model will instantly
+                analyse it for phishing indicators, suspicious patterns, and
+                security risks.
+            </p>
+
+            <!-- URL Input Card -->
+            <div class="search-card">
+                <div class="input-wrapper">
+                    <span class="input-icon">🔍</span>
+                    <input
+                        type="text"
+                        id="urlInput"
+                        class="url-input"
+                        placeholder="Enter a URL to analyse — e.g. https://example.com"
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+                    <button id="clearBtn" class="clear-btn" title="Clear" style="display:none;">✕</button>
+                </div>
+                <button id="analyseBtn" class="analyse-btn">
+                    <span class="btn-text">Analyse URL</span>
+                    <span class="btn-icon">→</span>
+                </button>
+            </div>
+
+            <!-- Quick Examples -->
+            <div class="examples-row">
+                <span class="examples-label">Try:</span>
+                <button class="example-chip safe-chip" data-url="https://www.google.com">google.com</button>
+                <button class="example-chip safe-chip" data-url="https://www.github.com">github.com</button>
+                <button class="example-chip danger-chip" data-url="http://paypal-secure-login.com/verify">paypal-secure-login.com</button>
+                <button class="example-chip danger-chip" data-url="http://192.168.1.1/admin/login">192.168.1.1/login</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── Results Section ─────────────────────────────────────────────── -->
+    <main class="main-content">
+
+        <!-- Loading Spinner -->
+        <div id="loadingSection" class="loading-section" style="display:none;">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+                <p class="loading-text">Analysing URL…</p>
+                <p class="loading-sub">Extracting features and running ML model</p>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorSection" class="error-section" style="display:none;">
+            <div class="error-card">
+                <span class="error-icon">⚠️</span>
+                <p id="errorText" class="error-text"></p>
+            </div>
+        </div>
+
+        <!-- Result Card -->
+        <div id="resultSection" class="result-section" style="display:none;">
+
+            <!-- Verdict Banner -->
+            <div id="verdictBanner" class="verdict-banner">
+                <div class="verdict-left">
+                    <span id="verdictIcon" class="verdict-icon"></span>
+                    <div class="verdict-info">
+                        <p class="verdict-label">Verdict</p>
+                        <h2 id="verdictText" class="verdict-text"></h2>
+                        <p id="verdictUrl" class="verdict-url"></p>
+                    </div>
+                </div>
+                <div class="verdict-right">
+                    <div class="confidence-ring-wrapper">
+                        <svg class="confidence-ring" viewBox="0 0 120 120">
+                            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                            <circle id="ringFill" class="ring-fill" cx="60" cy="60" r="50"
+                                    stroke-dasharray="314" stroke-dashoffset="314"/>
+                        </svg>
+                        <div class="ring-label">
+                            <span id="ringValue" class="ring-value">0%</span>
+                            <span class="ring-sub">confidence</span>
+                        </div>
+                    </div>
+                    <!-- Copy / Share buttons -->
+                    <div class="result-actions">
+                        <button id="copyReportBtn" class="action-btn" title="Copy report to clipboard">
+                            <span class="action-icon">📋</span> Copy Report
+                        </button>
+                        <button id="shareBtn" class="action-btn" title="Share this result">
+                            <span class="action-icon">🔗</span> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <p class="stat-label">Phishing Probability</p>
+                    <p id="phishProb" class="stat-value danger-text">—</p>
+                    <div class="progress-bar"><div id="phishBar" class="progress-fill danger-fill"></div></div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Legitimate Probability</p>
+                    <p id="legitProb" class="stat-value safe-text">—</p>
+                    <div class="progress-bar"><div id="legitBar" class="progress-fill safe-fill"></div></div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Risk Level</p>
+                    <p id="riskLevel" class="stat-value">—</p>
+                </div>
+            </div>
+
+            <!-- Insights -->
+            <div class="panel">
+                <h3 class="panel-title">🔎 Security Insights</h3>
+                <ul id="insightsList" class="insights-list"></ul>
+            </div>
+
+            <!-- Feature Table -->
+            <div class="panel">
+                <div class="panel-header-row">
+                    <h3 class="panel-title">📊 Feature Analysis</h3>
+                    <button id="toggleFeatures" class="toggle-btn">Show Details</button>
+                </div>
+                <div id="featureTable" class="feature-table" style="display:none;">
+                    <table>
+                        <thead>
+                            <tr><th>Feature</th><th>Value</th><th>Indicator</th></tr>
+                        </thead>
+                        <tbody id="featureBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analyse Another -->
+            <div class="analyse-again">
+                <button id="analyseAgainBtn" class="analyse-again-btn">Analyse Another URL</button>
+            </div>
+        </div>
+
+        <!-- ── Bulk URL Scanner ─────────────────────────────────────────── -->
+        <section id="bulk-section" class="bulk-section panel">
+
+            <!-- Header -->
+            <div class="bulk-header">
+                <div class="bulk-header-left">
+                    <h3 class="panel-title">⚡ Bulk URL Scanner</h3>
+                    <span class="badge-info">Up to 50 URLs</span>
+                </div>
+                <p class="bulk-header-desc">Scan multiple URLs at once — paste a list or upload a text file.</p>
+            </div>
+
+            <!-- Input Tabs -->
+            <div class="bulk-tabs">
+                <button class="bulk-tab active" data-tab="paste">
+                    <span class="tab-icon">📋</span> Paste URLs
+                </button>
+                <button class="bulk-tab" data-tab="file">
+                    <span class="tab-icon">📁</span> Select File
+                </button>
+            </div>
+
+            <!-- Tab: Paste -->
+            <div id="bulkTabPaste" class="bulk-tab-panel active">
+                <div class="bulk-textarea-wrapper">
+                    <textarea
+                        id="bulkInput"
+                        class="bulk-textarea"
+                        placeholder="Paste one URL per line, e.g.:&#10;https://www.google.com&#10;http://paypal-secure-login.com/verify&#10;https://www.github.com"
+                        rows="7"
+                        spellcheck="false"
+                    ></textarea>
+                    <div class="textarea-overlay-hint">One URL per line</div>
+                </div>
+                <div class="bulk-paste-actions">
+                    <button id="bulkPasteSampleBtn" class="ghost-btn">
+                        <span>✨</span> Load sample URLs
+                    </button>
+                    <button id="bulkClearBtn" class="ghost-btn danger-ghost">
+                        <span>🗑</span> Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab: File Upload -->
+            <div id="bulkTabFile" class="bulk-tab-panel" style="display:none;">
+                <div id="dropZone" class="drop-zone">
+                    <input type="file" id="fileInput" class="file-input-hidden" accept=".txt,.csv" />
+                    <div class="drop-zone-inner">
+                        <div class="drop-zone-icon">📂</div>
+                        <p class="drop-zone-title">Drop a <strong>.txt</strong> or <strong>.csv</strong> file here</p>
+                        <p class="drop-zone-sub">One URL per line inside the file</p>
+                        <button id="selectFileBtn" class="select-file-btn">
+                            <span>📁</span> Select File
+                        </button>
+                    </div>
+                </div>
+                <div id="fileInfo" class="file-info" style="display:none;">
+                    <span class="file-info-icon">📄</span>
+                    <div class="file-info-text">
+                        <span id="fileName" class="file-name"></span>
+                        <span id="fileUrlCount" class="file-url-count"></span>
+                    </div>
+                    <button id="removeFileBtn" class="ghost-btn danger-ghost">✕ Remove</button>
+                </div>
+            </div>
+
+            <!-- Bottom Controls Bar -->
+            <div class="bulk-controls-bar">
+                <div class="bulk-controls-left">
+                    <span class="bulk-count-badge">
+                        <span id="bulkCount">0</span> URLs ready
+                    </span>
+                    <span id="bulkLimitWarn" class="bulk-limit-warn" style="display:none;">
+                        ⚠ Max 50 URLs
+                    </span>
+                </div>
+                <button id="bulkScanBtn" class="bulk-scan-btn" disabled>
+                    <span class="btn-text">Scan All</span>
+                    <span class="btn-icon">⚡</span>
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="bulkProgress" class="bulk-progress" style="display:none;">
+                <div class="bulk-progress-header">
+                    <div class="bulk-progress-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                    <span id="bulkProgressText" class="bulk-progress-text">Scanning URLs…</span>
+                </div>
+                <div class="bulk-progress-bar-track">
+                    <div id="bulkProgressFill" class="bulk-progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div id="bulkSummary" class="bulk-summary-grid" style="display:none;">
+                <div class="bsummary-card bsummary-total">
+                    <span class="bsummary-value" id="sumTotal">0</span>
+                    <span class="bsummary-label">Total Scanned</span>
+                </div>
+                <div class="bsummary-card bsummary-phishing">
+                    <span class="bsummary-value" id="sumPhishing">0</span>
+                    <span class="bsummary-label">Phishing</span>
+                </div>
+                <div class="bsummary-card bsummary-legit">
+                    <span class="bsummary-value" id="sumLegit">0</span>
+                    <span class="bsummary-label">Legitimate</span>
+                </div>
+                <div class="bsummary-card bsummary-error">
+                    <span class="bsummary-value" id="sumErrors">0</span>
+                    <span class="bsummary-label">Errors</span>
+                </div>
+            </div>
+
+            <!-- Results Toolbar -->
+            <div id="bulkResultsToolbar" class="bulk-results-toolbar" style="display:none;">
+                <div class="bulk-filter-row">
+                    <span class="filter-label">Filter:</span>
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="phishing">🚨 Phishing</button>
+                    <button class="filter-btn" data-filter="legit">✅ Legit</button>
+                    <button class="filter-btn" data-filter="error">⚠ Error</button>
+                </div>
+                <button id="exportCsvBtn" class="action-btn">
+                    <span class="action-icon">⬇️</span> Export CSV
+                </button>
+            </div>
+
+            <!-- Results Table -->
+            <div id="bulkResults" class="bulk-results" style="display:none;">
+                <table class="bulk-table">
+                    <thead>
+                        <tr>
+                            <th style="width:40px">#</th>
+                            <th>URL</th>
+                            <th style="width:120px">Verdict</th>
+                            <th style="width:110px">Phishing %</th>
+                            <th style="width:90px">Risk</th>
+                            <th style="width:90px">Inspect</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulkBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Empty state after filter -->
+            <div id="bulkEmptyFilter" class="bulk-empty-filter" style="display:none;">
+                <span>🔍</span>
+                <p>No results match this filter.</p>
+            </div>
+
+        </section>
+
+        <!-- ── Scan History ─────────────────────────────────────────────── -->
+        <section id="history-section" class="history-section panel">
+            <div class="panel-header-row">
+                <h3 class="panel-title">🕑 Scan History</h3>
+                <button id="clearHistoryBtn" class="toggle-btn">Clear All</button>
+            </div>
+            <p class="section-desc">Your last 20 scans are saved locally in your browser.</p>
+            <div id="historyList" class="history-list">
+                <p class="empty-state">No scans yet. Analyse a URL to get started.</p>
+            </div>
+        </section>
+
+        <!-- ── How It Works ─────────────────────────────────────────────── -->
+        <section id="how-it-works" class="how-section">
+            <div class="how-section-header">
+                <h2 class="section-title" style="margin-bottom:0">How It Works</h2>
+                <a href="/how-it-works" class="how-full-guide-btn">Read Full Guide ↗</a>
+            </div>
+            <p class="how-section-sub">
+                PhishGuard AI analyses the structure of a URL using 20 extracted features
+                fed into a trained Random Forest model — no network requests, no page loads.
+            </p>
+
+            <!-- Pipeline steps -->
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">01</div>
+                    <div class="step-icon">🔗</div>
+                    <h3>Enter URL</h3>
+                    <p>Paste any website URL. It's validated and normalised automatically.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">02</div>
+                    <div class="step-icon">⚙️</div>
+                    <h3>Feature Extraction</h3>
+                    <p>20 numerical features are computed — length, HTTPS, IP address, subdomains, keywords, and more.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">03</div>
+                    <div class="step-icon">🌳</div>
+                    <h3>Random Forest</h3>
+                    <p>100+ decision trees each vote Phishing or Legitimate. The majority vote wins.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">04</div>
+                    <div class="step-icon">📋</div>
+                    <h3>Detailed Report</h3>
+                    <p>Get a verdict, risk level, probability scores, security insights, and a full feature table.</p>
+                </div>
+            </div>
+
+            <!-- Risk level quick-reference -->
+            <h3 class="how-sub-title">Risk Levels at a Glance</h3>
+            <div class="risk-quick-row">
+                <div class="rq-card rq-high">
+                    <span class="rq-icon">🚨</span>
+                    <div class="rq-info">
+                        <span class="rq-name">High Risk</span>
+                        <span class="rq-range">≥ 80% phishing</span>
+                    </div>
+                    <span class="rq-action">Do NOT visit</span>
+                </div>
+                <div class="rq-card rq-medium">
+                    <span class="rq-icon">⚠️</span>
+                    <div class="rq-info">
+                        <span class="rq-name">Medium Risk</span>
+                        <span class="rq-range">50 – 79%</span>
+                    </div>
+                    <span class="rq-action">Verify first</span>
+                </div>
+                <div class="rq-card rq-low">
+                    <span class="rq-icon">⚡</span>
+                    <div class="rq-info">
+                        <span class="rq-name">Low Risk</span>
+                        <span class="rq-range">30 – 49%</span>
+                    </div>
+                    <span class="rq-action">Check domain</span>
+                </div>
+                <div class="rq-card rq-safe">
+                    <span class="rq-icon">✅</span>
+                    <div class="rq-info">
+                        <span class="rq-name">Safe</span>
+                        <span class="rq-range">&lt; 30%</span>
+                    </div>
+                    <span class="rq-action">Appears safe</span>
+                </div>
+            </div>
+
+            <!-- Key features quick-ref -->
+            <h3 class="how-sub-title">Key Features We Analyse</h3>
+            <div class="how-features-mini">
+                <div class="hfm-item">
+                    <span class="hfm-icon">🔒</span>
+                    <div><strong>HTTPS</strong><p>Encrypted connection check</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">🌐</span>
+                    <div><strong>IP Address</strong><p>IP domain = almost always malicious</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">📏</span>
+                    <div><strong>URL Length</strong><p>Long URLs hide the real domain</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">🔤</span>
+                    <div><strong>Keywords</strong><p>login, verify, secure, password…</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">🔗</span>
+                    <div><strong>Shorteners</strong><p>bit.ly, goo.gl hide destinations</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">📌</span>
+                    <div><strong>@ Symbol</strong><p>Browser ignores everything before @</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">🌳</span>
+                    <div><strong>Subdomains</strong><p>3+ subdomains hide the real host</p></div>
+                </div>
+                <div class="hfm-item">
+                    <span class="hfm-icon">🔢</span>
+                    <div><strong>20 Total Features</strong><p><a href="/how-it-works#section-features" class="how-link">See full list →</a></p></div>
+                </div>
+            </div>
+
+            <div class="how-cta-row">
+                <a href="/how-it-works" class="how-cta-btn">
+                    📖 Read the Full Technical Guide →
+                </a>
+            </div>
+        </section>
+
+        <!-- ── Features Section ────────────────────────────────────────── -->
+        <section id="features-section" class="features-section">
+            <h2 class="section-title">What We Analyse</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-bullet">🔒</span>
+                    <div>
+                        <strong>HTTPS / SSL</strong>
+                        <p>Checks whether the connection is encrypted.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">📏</span>
+                    <div>
+                        <strong>URL Length</strong>
+                        <p>Unusually long URLs are a common phishing indicator.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">🌐</span>
+                    <div>
+                        <strong>Domain Analysis</strong>
+                        <p>Detects IP-based domains, excessive subdomains, and dashes.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">🔤</span>
+                    <div>
+                        <strong>Suspicious Keywords</strong>
+                        <p>Flags words like login, verify, secure, account, and password.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">🔗</span>
+                    <div>
+                        <strong>URL Shorteners</strong>
+                        <p>Detects bit.ly, goo.gl, tinyurl and other redirect services.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">📌</span>
+                    <div>
+                        <strong>Special Characters</strong>
+                        <p>Detects @ symbols, encoded characters, and non-standard ports.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">⚡</span>
+                    <div>
+                        <strong>Bulk Scanning</strong>
+                        <p>Scan up to 50 URLs at once and export the results as CSV.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">🕑</span>
+                    <div>
+                        <strong>Scan History</strong>
+                        <p>Browser-local history of your last 20 scans for quick reference.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-bullet">📋</span>
+                    <div>
+                        <strong>Copy &amp; Share</strong>
+                        <p>Copy the full report to clipboard or share via a direct link.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ── Toast Notification ───────────────────────────────────────────── -->
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <!-- ── Footer ──────────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <p>🛡️ <strong>PhishGuard AI</strong> — Phishing Website Detection System</p>
+            <p class="footer-sub">Built with Python · Flask · Scikit-learn · Random Forest</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

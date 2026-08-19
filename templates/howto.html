@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How It Works — PhishGuard AI</title>
+    <script>
+        (function(){
+            var t = localStorage.getItem('phishguard_theme');
+            if (t) document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/howto.css') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── Navbar ────────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="shield-icon">🛡️</span>
+        <span class="brand-text">PhishGuard <span class="brand-ai">AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/how-it-works" class="nav-active">How It Works</a>
+        <span class="model-badge">ML Powered</span>
+        <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+        <div class="user-menu">
+            <button class="user-menu-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+                <span class="user-avatar">{{ user_name[0].upper() }}</span>
+                <span class="user-name-text">{{ user_name }}</span>
+                <span class="user-chevron">▾</span>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+                <div class="user-dropdown-info">
+                    <span class="user-dropdown-name">{{ user_name }}</span>
+                    <span class="user-dropdown-handle">@{{ username }}</span>
+                </div>
+                <div class="user-dropdown-divider"></div>
+                <a href="/logout" class="user-dropdown-item logout-item"><span>🚪</span> Sign Out</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Page Hero ─────────────────────────────────────────────────────────── -->
+<header class="ht-hero">
+    <div class="ht-hero-shapes">
+        <div class="ht-shape ht-shape-1"></div>
+        <div class="ht-shape ht-shape-2"></div>
+    </div>
+    <div class="ht-hero-inner">
+        <div class="ht-hero-badge">📖 Documentation</div>
+        <h1 class="ht-hero-title">How <span class="gradient-text">PhishGuard AI</span> Works</h1>
+        <p class="ht-hero-sub">
+            A complete guide to the machine learning pipeline, every feature we extract,
+            how the model classifies URLs, and how to use each part of the tool.
+        </p>
+        <!-- Quick-jump pills -->
+        <div class="ht-jumps">
+            <a href="#section-overview"    class="ht-jump">Overview</a>
+            <a href="#section-pipeline"    class="ht-jump">ML Pipeline</a>
+            <a href="#section-features"    class="ht-jump">20 Features</a>
+            <a href="#section-model"       class="ht-jump">The Model</a>
+            <a href="#section-risk"        class="ht-jump">Risk Levels</a>
+            <a href="#section-single"      class="ht-jump">Single Scan</a>
+            <a href="#section-bulk"        class="ht-jump">Bulk Scan</a>
+            <a href="#section-history"     class="ht-jump">History</a>
+            <a href="#section-tips"        class="ht-jump">Tips</a>
+            <a href="#section-faq"         class="ht-jump">FAQ</a>
+        </div>
+    </div>
+</header>
+
+<main class="ht-main">
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 1 — OVERVIEW
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-overview" class="ht-section">
+        <div class="ht-section-label">01 · Overview</div>
+        <h2 class="ht-section-title">What is PhishGuard AI?</h2>
+        <p class="ht-section-lead">
+            PhishGuard AI is a phishing website detection system that uses Machine Learning
+            to classify URLs as <strong>Phishing</strong> or <strong>Legitimate</strong> in real time —
+            without ever visiting the website.
+        </p>
+
+        <div class="ht-info-grid">
+            <div class="ht-info-card accent-blue">
+                <div class="ht-info-icon">🎯</div>
+                <h3>Goal</h3>
+                <p>Protect users from accidentally visiting phishing websites that steal passwords, credit-card details, or personal data.</p>
+            </div>
+            <div class="ht-info-card accent-purple">
+                <div class="ht-info-icon">🤖</div>
+                <h3>Approach</h3>
+                <p>Instead of a blacklist, we use a trained Random Forest classifier that analyses structural patterns in the URL itself.</p>
+            </div>
+            <div class="ht-info-card accent-green">
+                <div class="ht-info-icon">⚡</div>
+                <h3>Speed</h3>
+                <p>Analysis happens entirely server-side in milliseconds. No DNS lookups or page loads — just URL pattern analysis.</p>
+            </div>
+            <div class="ht-info-card accent-orange">
+                <div class="ht-info-icon">🔒</div>
+                <h3>Privacy</h3>
+                <p>We never visit the URLs you submit. The system only reads the text of the URL string itself.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 2 — ML PIPELINE
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-pipeline" class="ht-section">
+        <div class="ht-section-label">02 · ML Pipeline</div>
+        <h2 class="ht-section-title">The End-to-End Pipeline</h2>
+        <p class="ht-section-lead">
+            From a raw URL string to a final verdict, the system runs through four stages every time.
+        </p>
+
+        <div class="ht-pipeline">
+            <div class="ht-pipe-step">
+                <div class="ht-pipe-num">1</div>
+                <div class="ht-pipe-icon">🔗</div>
+                <div class="ht-pipe-body">
+                    <h3>URL Input</h3>
+                    <p>You submit a URL. It is validated, normalised (http:// added if missing), and passed to the feature extractor.</p>
+                </div>
+            </div>
+            <div class="ht-pipe-arrow">→</div>
+
+            <div class="ht-pipe-step">
+                <div class="ht-pipe-num">2</div>
+                <div class="ht-pipe-icon">⚙️</div>
+                <div class="ht-pipe-body">
+                    <h3>Feature Extraction</h3>
+                    <p>20 numerical features are computed from the URL string — length, protocol, structure, keywords, and character statistics.</p>
+                </div>
+            </div>
+            <div class="ht-pipe-arrow">→</div>
+
+            <div class="ht-pipe-step">
+                <div class="ht-pipe-num">3</div>
+                <div class="ht-pipe-icon">🌳</div>
+                <div class="ht-pipe-body">
+                    <h3>Random Forest Classifier</h3>
+                    <p>The 20 features form a vector passed to a pre-trained Random Forest model. Each tree votes, and the majority wins.</p>
+                </div>
+            </div>
+            <div class="ht-pipe-arrow">→</div>
+
+            <div class="ht-pipe-step">
+                <div class="ht-pipe-num">4</div>
+                <div class="ht-pipe-icon">📋</div>
+                <div class="ht-pipe-body">
+                    <h3>Verdict + Report</h3>
+                    <p>You receive a verdict (Phishing / Legitimate), probability scores, a risk level, security insights, and the full feature table.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training flow -->
+        <div class="ht-callout ht-callout-info">
+            <span class="ht-callout-icon">ℹ️</span>
+            <div>
+                <strong>How the model was trained:</strong> The Random Forest was trained on a labelled dataset of phishing and legitimate URLs.
+                Features were extracted from each URL, and the model learned which feature combinations reliably distinguish phishing from legitimate sites.
+                The trained model is saved as <code>models/phishing_model.pkl</code> and loaded at server start.
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 3 — ALL 20 FEATURES
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-features" class="ht-section">
+        <div class="ht-section-label">03 · Feature Extraction</div>
+        <h2 class="ht-section-title">All 20 Extracted Features</h2>
+        <p class="ht-section-lead">
+            Every feature is computed purely from the URL text — no network requests are made.
+            The table below lists each feature, what it measures, and why it matters for detection.
+        </p>
+
+        <div class="ht-feature-table-wrap">
+            <table class="ht-ftable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Feature Name</th>
+                        <th>Type</th>
+                        <th>What It Measures</th>
+                        <th>Phishing Signal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fn">1</td>
+                        <td class="fname"><code>url_length</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Total character length of the URL</td>
+                        <td class="fsig fsig-warn">Long URLs (&gt;75 chars) are a common phishing tactic to hide the real domain</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">2</td>
+                        <td class="fname"><code>has_https</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if URL starts with <code>https://</code>, else 0</td>
+                        <td class="fsig fsig-safe">HTTPS is expected on legitimate sites; absence is suspicious</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">3</td>
+                        <td class="fname"><code>has_ip_address</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if domain is a raw IPv4 address (e.g. 192.168.1.1)</td>
+                        <td class="fsig fsig-danger">Real websites use domain names; IP-based URLs are almost always malicious</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">4</td>
+                        <td class="fname"><code>has_at_symbol</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if <code>@</code> appears in the URL</td>
+                        <td class="fsig fsig-danger">Browsers ignore everything before <code>@</code> — used to disguise the real destination</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">5</td>
+                        <td class="fname"><code>has_double_slash</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if <code>//</code> appears after the protocol section</td>
+                        <td class="fsig fsig-warn">Extra double-slashes can indicate a redirect attack embedded in the URL</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">6</td>
+                        <td class="fname"><code>has_dash</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if the domain contains a hyphen (<code>-</code>)</td>
+                        <td class="fsig fsig-warn">Phishers use dashes to mimic brands, e.g. <code>paypal-secure.com</code></td>
+                    </tr>
+                    <tr>
+                        <td class="fn">7</td>
+                        <td class="fname"><code>subdomain_count</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Number of subdomain levels in the domain</td>
+                        <td class="fsig fsig-warn">3+ subdomains (e.g. <code>login.secure.paypal.fake.com</code>) hide the real domain</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">8</td>
+                        <td class="fname"><code>url_depth</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Number of path segments (slashes) in the URL</td>
+                        <td class="fsig fsig-warn">Deep paths can obscure the real destination and are used in redirect chains</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">9</td>
+                        <td class="fname"><code>has_suspicious_words</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if any of 15 phishing keywords appear in the URL</td>
+                        <td class="fsig fsig-danger">Words like <em>login, verify, secure, password, suspended</em> are heavily overused in phishing URLs</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">10</td>
+                        <td class="fname"><code>digit_count</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Total count of digit characters (0–9) in the URL</td>
+                        <td class="fsig fsig-warn">High digit counts appear in auto-generated phishing URLs and obfuscated paths</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">11</td>
+                        <td class="fname"><code>letter_count</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Total count of alphabetic characters in the URL</td>
+                        <td class="fsig fsig-info">Used in ratio with digits to detect character-obfuscated URLs</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">12</td>
+                        <td class="fname"><code>shortening_service</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if the domain matches a known URL shortener</td>
+                        <td class="fsig fsig-danger">Shorteners (bit.ly, goo.gl, tinyurl) hide the real destination URL completely</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">13</td>
+                        <td class="fname"><code>prefix_suffix</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if the domain has a <code>-</code> (prefix/suffix separation)</td>
+                        <td class="fsig fsig-warn">Same as <code>has_dash</code>; provides a second signal to the model about hyphenated domains</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">14</td>
+                        <td class="fname"><code>query_length</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Character length of the query string (<code>?key=value</code> part)</td>
+                        <td class="fsig fsig-warn">Very long query strings are used to pass stolen data or obfuscate redirect targets</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">15</td>
+                        <td class="fname"><code>domain_length</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Character length of the full domain (including subdomains)</td>
+                        <td class="fsig fsig-warn">Unusually long domain names are used in typosquatting and brand impersonation</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">16</td>
+                        <td class="fname"><code>dot_count</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Total number of dots in the entire URL</td>
+                        <td class="fsig fsig-warn">Many dots indicate many subdomains or encoded paths — a structural red flag</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">17</td>
+                        <td class="fname"><code>special_char_count</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Count of 22 special characters (<code>! # $ % &amp; * + , : ; = ? @ [ ] ^ _ ` { } | ~</code>)</td>
+                        <td class="fsig fsig-warn">High special-character density is common in obfuscated and encoded phishing URLs</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">18</td>
+                        <td class="fname"><code>has_port</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if the URL specifies an explicit port number (e.g. <code>:8080</code>)</td>
+                        <td class="fsig fsig-warn">Non-standard ports are used to bypass firewalls and avoid standard monitoring</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">19</td>
+                        <td class="fname"><code>tld_length</code></td>
+                        <td><span class="ftype ftype-num">Numeric</span></td>
+                        <td>Character length of the top-level domain suffix (e.g. <code>com</code> = 3)</td>
+                        <td class="fsig fsig-info">Unusual TLDs like <code>.tk</code>, <code>.xyz</code>, <code>.ml</code> are commonly used for free phishing domains</td>
+                    </tr>
+                    <tr>
+                        <td class="fn">20</td>
+                        <td class="fname"><code>has_encoded_chars</code></td>
+                        <td><span class="ftype ftype-bin">Binary</span></td>
+                        <td>1 if <code>%</code> appears anywhere in the URL (URL encoding)</td>
+                        <td class="fsig fsig-warn">Encoded characters (<code>%20</code>, <code>%2F</code>) hide suspicious content from basic filters</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Keyword list callout -->
+        <div class="ht-callout ht-callout-warn">
+            <span class="ht-callout-icon">🔤</span>
+            <div>
+                <strong>Suspicious keywords checked (Feature #9):</strong>
+                <div class="ht-keyword-chips">
+                    <span class="kchip">login</span><span class="kchip">signin</span><span class="kchip">account</span>
+                    <span class="kchip">update</span><span class="kchip">verify</span><span class="kchip">secure</span>
+                    <span class="kchip">banking</span><span class="kchip">confirm</span><span class="kchip">password</span>
+                    <span class="kchip">suspended</span><span class="kchip">locked</span><span class="kchip">paypal</span>
+                    <span class="kchip">ebay</span><span class="kchip">amazon</span><span class="kchip">credential</span>
+                    <span class="kchip">security</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 4 — THE MODEL
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-model" class="ht-section">
+        <div class="ht-section-label">04 · The Model</div>
+        <h2 class="ht-section-title">Random Forest Classifier</h2>
+        <p class="ht-section-lead">
+            A Random Forest builds many independent decision trees and combines their votes for a final prediction.
+            This makes it robust, accurate, and resistant to overfitting.
+        </p>
+
+        <div class="ht-two-col">
+            <div class="ht-model-explain">
+                <div class="ht-model-step">
+                    <div class="ht-model-step-icon">🌱</div>
+                    <div>
+                        <strong>Step 1 — Decision Trees</strong>
+                        <p>Each tree is trained on a random sample of the training data and a random subset of the 20 features. This diversity prevents any single tree from overfitting.</p>
+                    </div>
+                </div>
+                <div class="ht-model-step">
+                    <div class="ht-model-step-icon">🗳️</div>
+                    <div>
+                        <strong>Step 2 — Voting</strong>
+                        <p>When you submit a URL, every tree independently classifies it as Phishing or Legitimate. The final prediction is the class with the most votes.</p>
+                    </div>
+                </div>
+                <div class="ht-model-step">
+                    <div class="ht-model-step-icon">📊</div>
+                    <div>
+                        <strong>Step 3 — Probability</strong>
+                        <p>The vote fraction becomes the probability score. If 85 out of 100 trees vote "Phishing", the phishing probability is 85% and confidence is 85%.</p>
+                    </div>
+                </div>
+                <div class="ht-model-step">
+                    <div class="ht-model-step-icon">💾</div>
+                    <div>
+                        <strong>Training &amp; Saving</strong>
+                        <p>Run <code>train_model.py</code> to train the model on your dataset. The trained model is serialised to <code>models/phishing_model.pkl</code> and loaded automatically at startup.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ht-model-stats-col">
+                <div class="ht-model-stat-card">
+                    <span class="ht-mstat-icon">🌳</span>
+                    <span class="ht-mstat-val">100+</span>
+                    <span class="ht-mstat-lbl">Decision Trees</span>
+                </div>
+                <div class="ht-model-stat-card">
+                    <span class="ht-mstat-icon">📐</span>
+                    <span class="ht-mstat-val">20</span>
+                    <span class="ht-mstat-lbl">Input Features</span>
+                </div>
+                <div class="ht-model-stat-card">
+                    <span class="ht-mstat-icon">🎯</span>
+                    <span class="ht-mstat-val">2</span>
+                    <span class="ht-mstat-lbl">Output Classes</span>
+                </div>
+                <div class="ht-callout ht-callout-info" style="margin-top:0">
+                    <span class="ht-callout-icon">💡</span>
+                    <div>Output classes are <strong>0 = Legitimate</strong> and <strong>1 = Phishing</strong>. The model returns both the predicted class and the probability for each class.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 5 — RISK LEVELS
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-risk" class="ht-section">
+        <div class="ht-section-label">05 · Risk Levels</div>
+        <h2 class="ht-section-title">Understanding Risk Levels</h2>
+        <p class="ht-section-lead">
+            The phishing probability is mapped to a four-tier risk level to give you an
+            immediate, human-readable sense of how dangerous a URL is.
+        </p>
+
+        <div class="ht-risk-grid">
+            <div class="ht-risk-card risk-high">
+                <div class="ht-risk-header">
+                    <span class="ht-risk-icon">🚨</span>
+                    <div>
+                        <span class="ht-risk-name">High Risk</span>
+                        <span class="ht-risk-range">≥ 80% phishing probability</span>
+                    </div>
+                </div>
+                <p>Strong phishing indicators detected. Do not visit this URL. The model is highly confident this site is designed to steal your data.</p>
+                <div class="ht-risk-action danger-action">Do NOT visit · Report it · Delete the message containing it</div>
+            </div>
+            <div class="ht-risk-card risk-medium">
+                <div class="ht-risk-header">
+                    <span class="ht-risk-icon">⚠️</span>
+                    <div>
+                        <span class="ht-risk-name">Medium Risk</span>
+                        <span class="ht-risk-range">50% – 79% phishing probability</span>
+                    </div>
+                </div>
+                <p>Several suspicious patterns found. Proceed with extreme caution. Verify the site's identity through another channel before entering any information.</p>
+                <div class="ht-risk-action warn-action">Verify independently · Do not enter credentials</div>
+            </div>
+            <div class="ht-risk-card risk-low">
+                <div class="ht-risk-header">
+                    <span class="ht-risk-icon">⚡</span>
+                    <div>
+                        <span class="ht-risk-name">Low Risk</span>
+                        <span class="ht-risk-range">30% – 49% phishing probability</span>
+                    </div>
+                </div>
+                <p>A few suspicious patterns were found but they're not conclusive. The URL may be legitimate. Check the domain carefully before proceeding.</p>
+                <div class="ht-risk-action low-action">Proceed carefully · Double-check the domain</div>
+            </div>
+            <div class="ht-risk-card risk-safe">
+                <div class="ht-risk-header">
+                    <span class="ht-risk-icon">✅</span>
+                    <div>
+                        <span class="ht-risk-name">Safe</span>
+                        <span class="ht-risk-range">&lt; 30% phishing probability</span>
+                    </div>
+                </div>
+                <p>No significant phishing indicators detected. The URL shows the expected structural patterns of a legitimate website.</p>
+                <div class="ht-risk-action safe-action">Appears safe · Standard caution still applies</div>
+            </div>
+        </div>
+
+        <div class="ht-callout ht-callout-warn">
+            <span class="ht-callout-icon">⚠️</span>
+            <div>
+                <strong>Important limitation:</strong> PhishGuard AI analyses the URL structure only. A "Safe" verdict means
+                the URL looks legitimate — it does not guarantee the website content is safe. Always use your judgement, especially
+                for URLs received in unsolicited emails or messages.
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 6 — SINGLE SCAN GUIDE
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-single" class="ht-section">
+        <div class="ht-section-label">06 · Using the Tool</div>
+        <h2 class="ht-section-title">Single URL Scan — Step by Step</h2>
+
+        <div class="ht-steps-list">
+            <div class="ht-step-item">
+                <div class="ht-step-bubble">1</div>
+                <div class="ht-step-content">
+                    <h3>Paste the URL</h3>
+                    <p>Copy any URL and paste it into the input field on the Dashboard. You can include or omit <code>https://</code> — the system adds it automatically if missing. Then press <kbd>Enter</kbd> or click <strong>Analyse URL</strong>.</p>
+                </div>
+            </div>
+            <div class="ht-step-item">
+                <div class="ht-step-bubble">2</div>
+                <div class="ht-step-content">
+                    <h3>Read the Verdict Banner</h3>
+                    <p>The large banner shows you the verdict (<em>Phishing</em> or <em>Legitimate</em>), the URL that was scanned, the risk icon, and the confidence ring showing how certain the model is.</p>
+                </div>
+            </div>
+            <div class="ht-step-item">
+                <div class="ht-step-bubble">3</div>
+                <div class="ht-step-content">
+                    <h3>Check the Stats Row</h3>
+                    <p>The three stat cards show the exact phishing probability, legitimate probability, and the risk level. The progress bars give a visual comparison between the two probabilities.</p>
+                </div>
+            </div>
+            <div class="ht-step-item">
+                <div class="ht-step-bubble">4</div>
+                <div class="ht-step-content">
+                    <h3>Review Security Insights</h3>
+                    <p>Each insight explains a specific finding in plain English — why a particular feature triggered and what it means. Colour-coded as 🚨 Danger, ⚠️ Warning, ✅ Safe, or ℹ️ Info.</p>
+                </div>
+            </div>
+            <div class="ht-step-item">
+                <div class="ht-step-bubble">5</div>
+                <div class="ht-step-content">
+                    <h3>Expand Feature Analysis (optional)</h3>
+                    <p>Click <strong>Show Details</strong> to open the full feature table showing the exact value for each of the 20 features, with a coloured indicator (Safe / Danger / Neutral).</p>
+                </div>
+            </div>
+            <div class="ht-step-item">
+                <div class="ht-step-bubble">6</div>
+                <div class="ht-step-content">
+                    <h3>Copy or Share the Report</h3>
+                    <p><strong>Copy Report</strong> copies a formatted plain-text summary to your clipboard. <strong>Share</strong> copies a direct link — anyone opening it will see the same URL automatically analysed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 7 — BULK SCAN GUIDE
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-bulk" class="ht-section">
+        <div class="ht-section-label">07 · Bulk Scanner</div>
+        <h2 class="ht-section-title">Bulk URL Scanner Guide</h2>
+        <p class="ht-section-lead">
+            The Bulk Scanner lets you analyse up to <strong>50 URLs at once</strong> — useful for auditing a list of
+            links from an email, spreadsheet, or log file.
+        </p>
+
+        <div class="ht-two-col ht-two-col-narrow">
+            <div>
+                <h3 class="ht-sub-heading">📋 Paste Mode</h3>
+                <ol class="ht-ol">
+                    <li>Click the <strong>Paste URLs</strong> tab.</li>
+                    <li>Paste your URLs into the text area — one URL per line.</li>
+                    <li>Use <strong>Load sample URLs</strong> to try built-in examples.</li>
+                    <li>The counter updates live showing how many URLs are ready.</li>
+                    <li>Click <strong>Scan All ⚡</strong> to start.</li>
+                </ol>
+            </div>
+            <div>
+                <h3 class="ht-sub-heading">📁 File Mode</h3>
+                <ol class="ht-ol">
+                    <li>Click the <strong>Select File</strong> tab.</li>
+                    <li>Drag a <code>.txt</code> or <code>.csv</code> file into the drop zone, or click <strong>Select File</strong>.</li>
+                    <li>The file is read in the browser — URLs are loaded from each line.</li>
+                    <li>Comments starting with <code>#</code> are ignored.</li>
+                    <li>Click <strong>Scan All ⚡</strong> to start.</li>
+                </ol>
+            </div>
+        </div>
+
+        <h3 class="ht-sub-heading" style="margin-top:28px">Reading the Results</h3>
+        <div class="ht-info-grid ht-info-grid-4">
+            <div class="ht-info-card accent-blue">
+                <div class="ht-info-icon">📊</div>
+                <h3>Summary Cards</h3>
+                <p>After scanning, four cards show Total Scanned, Phishing count, Legitimate count, and Errors.</p>
+            </div>
+            <div class="ht-info-card accent-red">
+                <div class="ht-info-icon">🔽</div>
+                <h3>Filter Buttons</h3>
+                <p>Use All / Phishing / Legit / Error buttons above the table to instantly filter the results.</p>
+            </div>
+            <div class="ht-info-card accent-green">
+                <div class="ht-info-icon">🔍</div>
+                <h3>Inspect Button</h3>
+                <p>Click <strong>Inspect →</strong> on any row to run a full single-URL analysis on that URL.</p>
+            </div>
+            <div class="ht-info-card accent-purple">
+                <div class="ht-info-icon">⬇️</div>
+                <h3>Export CSV</h3>
+                <p>Download all results as a <code>.csv</code> file with URL, Verdict, Phishing %, Risk Level, and Confidence.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 8 — HISTORY
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-history" class="ht-section">
+        <div class="ht-section-label">08 · Scan History</div>
+        <h2 class="ht-section-title">Scan History</h2>
+        <p class="ht-section-lead">
+            Your last 20 single-URL scans are automatically saved in your browser's
+            <code>localStorage</code> — no server storage, no account sync.
+        </p>
+        <div class="ht-two-col">
+            <ul class="ht-ul">
+                <li>History is stored <strong>locally in your browser only</strong> — it is not uploaded to any server.</li>
+                <li>Each entry shows the URL, verdict chip (Phishing / Legitimate), confidence %, and a time-ago label.</li>
+                <li><strong>Click any entry</strong> to re-run the full analysis on that URL instantly.</li>
+                <li><strong>✕ button</strong> on each entry removes it from the list.</li>
+                <li><strong>Clear All</strong> wipes the entire history.</li>
+                <li>History is limited to the 20 most recent scans. Older entries are removed automatically.</li>
+            </ul>
+            <div class="ht-callout ht-callout-info" style="align-self:flex-start">
+                <span class="ht-callout-icon">🔒</span>
+                <div>
+                    <strong>Privacy note:</strong> Since history lives in your browser's localStorage, it is
+                    only visible to you on this device and browser. Clearing browser data will also clear your scan history.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 9 — TIPS
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-tips" class="ht-section">
+        <div class="ht-section-label">09 · Pro Tips</div>
+        <h2 class="ht-section-title">Tips for Best Results</h2>
+
+        <div class="ht-tips-grid">
+            <div class="ht-tip-card">
+                <span class="ht-tip-icon">✅</span>
+                <div>
+                    <strong>Use the full URL</strong>
+                    <p>Always paste the complete URL including any query parameters — the full path and query string contain important signals.</p>
+                </div>
+            </div>
+            <div class="ht-tip-card">
+                <span class="ht-tip-icon">✅</span>
+                <div>
+                    <strong>Expand shortened URLs first</strong>
+                    <p>If you have a bit.ly or similar link, use a URL expander first and then analyse the destination URL for a more accurate result.</p>
+                </div>
+            </div>
+            <div class="ht-tip-card">
+                <span class="ht-tip-icon">✅</span>
+                <div>
+                    <strong>Check the Feature table</strong>
+                    <p>Even on a "Safe" result, open the feature table to see exactly what was found. A Safe verdict with suspicious keywords is worth double-checking.</p>
+                </div>
+            </div>
+            <div class="ht-tip-card">
+                <span class="ht-tip-icon">✅</span>
+                <div>
+                    <strong>Bulk-scan email link batches</strong>
+                    <p>Copy all links from a suspicious email into the bulk scanner's text area to check everything at once before clicking anything.</p>
+                </div>
+            </div>
+            <div class="ht-tip-card">
+                <span class="ht-tip-icon">⚠️</span>
+                <div>
+                    <strong>Don't rely solely on this tool</strong>
+                    <p>This tool analyses URL structure only. Sophisticated phishers can create URLs that pass structural checks. Always verify critical URLs through the official website directly.</p>
+                </div>
+            </div>
+            <div class="ht-tip-card">
+                <span class="ht-tip-icon">⚠️</span>
+                <div>
+                    <strong>HTTPS ≠ safe</strong>
+                    <p>HTTPS only means the connection is encrypted — not that the website is trustworthy. Many phishing sites now use HTTPS certificates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SECTION 10 — FAQ
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-faq" class="ht-section">
+        <div class="ht-section-label">10 · FAQ</div>
+        <h2 class="ht-section-title">Frequently Asked Questions</h2>
+
+        <div class="ht-faq-list">
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">Does the tool visit / open the URL?</summary>
+                <p class="ht-faq-a">No. PhishGuard AI only reads the text of the URL string. It never makes HTTP requests to the target URL, so you are completely safe to analyse any link.</p>
+            </details>
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">Why is a legitimate site flagged as phishing?</summary>
+                <p class="ht-faq-a">This is a false positive. It can happen when a legitimate URL contains suspicious keywords (e.g. a banking site with "secure" in the path) or an unusually long URL structure. The feature table will show exactly which features triggered the flag.</p>
+            </details>
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">Why is a phishing site flagged as legitimate?</summary>
+                <p class="ht-faq-a">This is a false negative. Sophisticated phishing sites use short, clean URLs with HTTPS to avoid detection. URL-structure analysis alone cannot catch every phishing attempt. Always verify critical sites independently.</p>
+            </details>
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">What is the confidence score?</summary>
+                <p class="ht-faq-a">Confidence is <code>max(phishing_probability, legitimate_probability)</code>. A confidence of 92% for a Legitimate verdict means 92% of the Random Forest's trees voted Legitimate and 8% voted Phishing.</p>
+            </details>
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">How do I retrain the model with my own data?</summary>
+                <p class="ht-faq-a">Place your dataset in the <code>data/</code> folder and run <code>python train_model.py</code>. The script will extract features, train the Random Forest, and save the new model to <code>models/phishing_model.pkl</code>. Restart the Flask server to load it.</p>
+            </details>
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">Is my scan data stored on a server?</summary>
+                <p class="ht-faq-a">No scan results are stored server-side. Scan history is kept entirely in your browser's <code>localStorage</code>. The server only holds the trained model file.</p>
+            </details>
+            <details class="ht-faq-item">
+                <summary class="ht-faq-q">What file formats does the bulk scanner accept?</summary>
+                <p class="ht-faq-a">The file upload accepts <code>.txt</code> and <code>.csv</code> files. Each URL must be on its own line. Lines starting with <code>#</code> are treated as comments and ignored.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Back to Dashboard -->
+    <div class="ht-back-row">
+        <a href="/" class="ht-back-btn">← Back to Dashboard</a>
+    </div>
+
+</main>
+
+<!-- ── Toast ──────────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
+<footer class="footer">
+    <div class="footer-inner">
+        <p>🛡️ <strong>PhishGuard AI</strong> — Phishing Website Detection System</p>
+        <p class="footer-sub">Built with Python · Flask · Scikit-learn · Random Forest</p>
+    </div>
+</footer>
+
+<script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const THEME_KEY   = 'phishguard_theme';
+
+    function applyTheme(theme, save = true) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (themeToggle) {
+            themeToggle.textContent = theme === 'dark' ? '🌙' : '☀️';
+            themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        if (save) localStorage.setItem(THEME_KEY, theme);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark', false);
+    themeToggle.addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // User menu dropdown
+    const userMenuBtn  = document.getElementById('userMenuBtn');
+    const userDropdown = document.getElementById('userDropdown');
+    if (userMenuBtn && userDropdown) {
+        userMenuBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            const open = userDropdown.classList.toggle('open');
+            userMenuBtn.setAttribute('aria-expanded', open);
+        });
+        document.addEventListener('click', () => {
+            userDropdown.classList.remove('open');
+            userMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+        userDropdown.addEventListener('click', e => e.stopPropagation());
+    }
+
+    // Toast helper (for any future use)
+    function showToast(msg, type = 'info') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `toast toast-${type} show`;
+        setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Smooth-scroll active jump pill on scroll
+    const sections = document.querySelectorAll('.ht-section');
+    const jumps     = document.querySelectorAll('.ht-jump');
+    const observer  = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                jumps.forEach(j => j.classList.remove('ht-jump-active'));
+                const active = document.querySelector(`.ht-jump[href="#${entry.target.id}"]`);
+                if (active) active.classList.add('ht-jump-active');
+            }
+        });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

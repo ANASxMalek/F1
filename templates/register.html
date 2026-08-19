@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register — PhishGuard AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+</head>
+<body>
+
+    <div class="auth-page">
+
+        <!-- Left panel -->
+        <div class="auth-left">
+            <div class="auth-left-inner">
+                <div class="auth-brand">
+                    <span class="auth-shield">🛡️</span>
+                    <span class="auth-brand-name">PhishGuard <span class="brand-ai">AI</span></span>
+                </div>
+                <h1 class="auth-tagline">
+                    Join the fight<br/>
+                    against <span class="gradient-text">phishing</span>
+                </h1>
+                <p class="auth-desc">
+                    Create a free account and start analysing URLs for phishing threats instantly.
+                    No credit card required.
+                </p>
+                <ul class="auth-features-list">
+                    <li><span class="feat-check">✓</span> Unlimited single URL scans</li>
+                    <li><span class="feat-check">✓</span> Bulk scan up to 50 URLs at once</li>
+                    <li><span class="feat-check">✓</span> Scan history saved in your browser</li>
+                    <li><span class="feat-check">✓</span> Export results as CSV</li>
+                    <li><span class="feat-check">✓</span> Copy &amp; share reports</li>
+                </ul>
+            </div>
+            <div class="auth-shape auth-shape-1"></div>
+            <div class="auth-shape auth-shape-2"></div>
+            <div class="auth-shape auth-shape-3"></div>
+        </div>
+
+        <!-- Right panel -->
+        <div class="auth-right">
+            <div class="auth-form-wrap">
+
+                <div class="auth-form-header">
+                    <h2 class="auth-form-title">Create account</h2>
+                    <p class="auth-form-sub">Fill in the details below to get started</p>
+                </div>
+
+                {% if error %}
+                <div class="auth-alert auth-alert-error">
+                    <span class="alert-icon">⚠️</span>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <div class="auth-alert auth-alert-success">
+                    <span class="alert-icon">✅</span>
+                    <span>{{ success }} <a href="/login" class="auth-link">Sign in →</a></span>
+                </div>
+                {% endif %}
+
+                <form class="auth-form" method="POST" action="/register" novalidate id="regForm">
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Full Name</label>
+                            <div class="input-wrap">
+                                <span class="input-pre-icon">✏️</span>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    class="form-input"
+                                    placeholder="Your full name"
+                                    autocomplete="name"
+                                    required
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="username">Username</label>
+                            <div class="input-wrap">
+                                <span class="input-pre-icon">👤</span>
+                                <input
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    class="form-input"
+                                    placeholder="letters, numbers, _"
+                                    autocomplete="username"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <div class="input-wrap">
+                            <span class="input-pre-icon">📧</span>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                class="form-input"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="password">Password</label>
+                            <div class="input-wrap">
+                                <span class="input-pre-icon">🔒</span>
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    class="form-input"
+                                    placeholder="Min. 6 characters"
+                                    autocomplete="new-password"
+                                    required
+                                    oninput="checkStrength(this.value)"
+                                />
+                                <button type="button" class="toggle-pw" aria-label="Show/hide password">👁</button>
+                            </div>
+                            <!-- Password strength -->
+                            <div class="pw-strength-bar">
+                                <div id="pwStrengthFill" class="pw-strength-fill"></div>
+                            </div>
+                            <span id="pwStrengthLabel" class="pw-strength-label"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirm">Confirm Password</label>
+                            <div class="input-wrap">
+                                <span class="input-pre-icon">🔒</span>
+                                <input
+                                    type="password"
+                                    id="confirm"
+                                    name="confirm"
+                                    class="form-input"
+                                    placeholder="Repeat password"
+                                    autocomplete="new-password"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="auth-submit-btn">
+                        Create Account <span class="btn-arrow">→</span>
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="/login" class="auth-link">Sign in →</a>
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Toggle password visibility
+        document.querySelectorAll('.toggle-pw').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const inp = this.closest('.input-wrap').querySelector('input');
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+                this.textContent = inp.type === 'password' ? '👁' : '🙈';
+            });
+        });
+
+        // Password strength indicator
+        function checkStrength(val) {
+            const fill  = document.getElementById('pwStrengthFill');
+            const label = document.getElementById('pwStrengthLabel');
+            let score = 0;
+            if (val.length >= 6)  score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            const levels = [
+                { pct: '0%',   cls: '',         txt: '' },
+                { pct: '20%',  cls: 'pw-weak',   txt: 'Weak' },
+                { pct: '40%',  cls: 'pw-weak',   txt: 'Weak' },
+                { pct: '60%',  cls: 'pw-fair',   txt: 'Fair' },
+                { pct: '80%',  cls: 'pw-good',   txt: 'Good' },
+                { pct: '100%', cls: 'pw-strong', txt: 'Strong' },
+            ];
+            const lvl = levels[score];
+            fill.style.width = val.length === 0 ? '0%' : lvl.pct;
+            fill.className   = `pw-strength-fill ${lvl.cls}`;
+            label.textContent = val.length === 0 ? '' : lvl.txt;
+            label.className   = `pw-strength-label ${lvl.cls}`;
+        }
+
+        // Preserve theme
+        const saved = localStorage.getItem('phishguard_theme');
+        if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    </script>
+</body>
+</html>

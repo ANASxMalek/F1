@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+
+# Local user accounts and runtime data
+data/users.json
+
+# Local environment and editor files
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+.vscode/
+
+# Model-training artifacts
+*.log

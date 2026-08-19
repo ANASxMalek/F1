@@ -1,0 +1,22 @@
+[
+  "url_length",
+  "has_https",
+  "has_ip_address",
+  "has_at_symbol",
+  "has_double_slash",
+  "has_dash",
+  "subdomain_count",
+  "url_depth",
+  "has_suspicious_words",
+  "digit_count",
+  "letter_count",
+  "shortening_service",
+  "prefix_suffix",
+  "query_length",
+  "domain_length",
+  "dot_count",
+  "special_char_count",
+  "has_port",
+  "tld_length",
+  "has_encoded_chars"
+]
